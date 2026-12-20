@@ -1,10 +1,10 @@
 
 import asyncio
 import os
-import re
 
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, Query
+from fastapi.responses import PlainTextResponse
 from telethon import TelegramClient
 from telethon.sessions import StringSession
 from telethon.errors import FloodWaitError
@@ -15,14 +15,12 @@ load_dotenv()
 
 API_ID = int(os.getenv("API_ID", "32408419"))
 API_HASH = os.getenv("API_HASH", "fd9a7bb76a3c5c36a55618aeb9a1acc7")
-
-BOT_USERNAME = "sonambewafabot"
-
 SESSION_STRING = os.getenv("SESSION_STRING", "1BVtsOLoBu0Mc5NLa5Xy3xZc1vqh8DHQI6fca9rTH8cPVL1E-o-n8zrYFL2L8LaH6z2dQn1x40pVnG7HX2K52dqe3c3TDFlkaVNDGmWIxYmhua_v70i1boOYhrLjzfearQ4AQXy4-jDs0RK9hG9b_aP3TC7TgPCkb9LVbnXtvVlH4rY0wD5psL_VzyO8gaZQNCz6rf69ZEd08w1D2Kf0tVwEV88C3nM0sO3waNMT0CUuGSRxzjF3W55Hm43kFtrSmxHYIC536mgpzon3MaiLx5-N4JzxcW24ilGD6pRfBDzt1-Wkw-vmYaOo27GQOqhyQzsXsydyKBv5cGbRamPtGr6oRtXhbkQQ=")
 
+BOT_USERNAME = "sonambewafabot"
 REPLY_TIMEOUT = float(os.getenv("REPLY_TIMEOUT", "20"))
 
-# ================= FASTAPI APP =================
+# ================= FASTAPI =================
 
 app = FastAPI(title="Telegram Number API")
 
@@ -32,7 +30,6 @@ client = TelegramClient(
     API_HASH
 )
 
-# Prevent concurrent requests from mixing Telegram replies
 request_lock = asyncio.Lock()
 
 
@@ -43,25 +40,20 @@ def format_response(text: str) -> str:
     if not text:
         return ""
 
-    # Convert escaped and slash-based newline formats
+    # Convert escaped newline formats
     text = text.replace("\\r\\n", "\n")
     text = text.replace("\\n", "\n")
+
+    # Convert slash-n format
     text = text.replace("/n", "\n")
 
     # Convert actual newline formats
     text = text.replace("\r\n", "\n")
     text = text.replace("\r", "\n")
 
-    # Remove trailing spaces from every line
-    lines = [
-        line.rstrip()
-        for line in text.split("\n")
-    ]
-
-    text = "\n".join(lines)
-
-    # Limit excessive blank lines
-    text = re.sub(r"\n{3,}", "\n\n", text)
+    # Remove excessive blank lines
+    while "\n\n\n" in text:
+        text = text.replace("\n\n\n", "\n\n")
 
     return text.strip()
 
@@ -87,9 +79,9 @@ async def shutdown():
     print("Telegram client disconnected")
 
 
-# ================= NUMBER SEARCH API =================
+# ================= NUMBER SEARCH =================
 
-@app.get("/")
+@app.get("/", response_class=PlainTextResponse)
 async def get_meaning(
     query: str = Query(..., description="Enter number")
 ):
@@ -130,12 +122,10 @@ async def get_meaning(
                 reply.raw_text or ""
             )
 
-            return {
-                "query": query,
-                "bot_query": bot_query,
-                "bot_response": response_text,
-                "status": "success"
-            }
+            return PlainTextResponse(
+                content=response_text,
+                media_type="text/plain; charset=utf-8"
+            )
 
     except asyncio.TimeoutError:
 
