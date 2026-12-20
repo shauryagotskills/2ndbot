@@ -11,7 +11,7 @@ load_dotenv()
 
 API_ID = 32408419
 API_HASH = "fd9a7bb76a3c5c36a55618aeb9a1acc7"
-BOT_USERNAME = "TrueCalleRobot"
+BOT_USERNAME = "sonambewafabot"
 SESSION_STRING = "1BVtsOLoBu0Mc5NLa5Xy3xZc1vqh8DHQI6fca9rTH8cPVL1E-o-n8zrYFL2L8LaH6z2dQn1x40pVnG7HX2K52dqe3c3TDFlkaVNDGmWIxYmhua_v70i1boOYhrLjzfearQ4AQXy4-jDs0RK9hG9b_aP3TC7TgPCkb9LVbnXtvVlH4rY0wD5psL_VzyO8gaZQNCz6rf69ZEd08w1D2Kf0tVwEV88C3nM0sO3waNMT0CUuGSRxzjF3W55Hm43kFtrSmxHYIC536mgpzon3MaiLx5-N4JzxcW24ilGD6pRfBDzt1-Wkw-vmYaOo27GQOqhyQzsXsydyKBv5cGbRamPtGr6oRtXhbkQQ="
 REPLY_TIMEOUT = float(os.getenv("REPLY_TIMEOUT", "20"))
 
@@ -49,7 +49,7 @@ async def get_meaning(
             detail="Please enter a valid integer"
         )
 
-    bot_query = f"/num {query} by user"
+    bot_query = f"/num {query}"
 
     try:
         async with request_lock:
