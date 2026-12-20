@@ -1,5 +1,7 @@
+
 import asyncio
 import os
+import re
 
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, Query
@@ -9,41 +11,97 @@ from telethon.errors import FloodWaitError
 
 load_dotenv()
 
-API_ID = 32408419
-API_HASH = "fd9a7bb76a3c5c36a55618aeb9a1acc7"
+# ================= CONFIGURATION =================
+
+API_ID = int(os.getenv("API_ID", "32408419"))
+API_HASH = os.getenv("API_HASH", "fd9a7bb76a3c5c36a55618aeb9a1acc7")
+
 BOT_USERNAME = "sonambewafabot"
-SESSION_STRING = "1BVtsOLoBu0Mc5NLa5Xy3xZc1vqh8DHQI6fca9rTH8cPVL1E-o-n8zrYFL2L8LaH6z2dQn1x40pVnG7HX2K52dqe3c3TDFlkaVNDGmWIxYmhua_v70i1boOYhrLjzfearQ4AQXy4-jDs0RK9hG9b_aP3TC7TgPCkb9LVbnXtvVlH4rY0wD5psL_VzyO8gaZQNCz6rf69ZEd08w1D2Kf0tVwEV88C3nM0sO3waNMT0CUuGSRxzjF3W55Hm43kFtrSmxHYIC536mgpzon3MaiLx5-N4JzxcW24ilGD6pRfBDzt1-Wkw-vmYaOo27GQOqhyQzsXsydyKBv5cGbRamPtGr6oRtXhbkQQ="
+
+SESSION_STRING = os.getenv("SESSION_STRING", "1BVtsOLoBu0Mc5NLa5Xy3xZc1vqh8DHQI6fca9rTH8cPVL1E-o-n8zrYFL2L8LaH6z2dQn1x40pVnG7HX2K52dqe3c3TDFlkaVNDGmWIxYmhua_v70i1boOYhrLjzfearQ4AQXy4-jDs0RK9hG9b_aP3TC7TgPCkb9LVbnXtvVlH4rY0wD5psL_VzyO8gaZQNCz6rf69ZEd08w1D2Kf0tVwEV88C3nM0sO3waNMT0CUuGSRxzjF3W55Hm43kFtrSmxHYIC536mgpzon3MaiLx5-N4JzxcW24ilGD6pRfBDzt1-Wkw-vmYaOo27GQOqhyQzsXsydyKBv5cGbRamPtGr6oRtXhbkQQ=")
+
 REPLY_TIMEOUT = float(os.getenv("REPLY_TIMEOUT", "20"))
 
-app = FastAPI(title="Telegram Number API")
-client = TelegramClient(StringSession(SESSION_STRING), API_ID, API_HASH)
+# ================= FASTAPI APP =================
 
-# One request at a time prevents replies from concurrent requests being mixed up.
+app = FastAPI(title="Telegram Number API")
+
+client = TelegramClient(
+    StringSession(SESSION_STRING),
+    API_ID,
+    API_HASH
+)
+
+# Prevent concurrent requests from mixing Telegram replies
 request_lock = asyncio.Lock()
 
 
+# ================= RESPONSE FORMATTER =================
+
+def format_response(text: str) -> str:
+
+    if not text:
+        return ""
+
+    # Convert escaped and slash-based newline formats
+    text = text.replace("\\r\\n", "\n")
+    text = text.replace("\\n", "\n")
+    text = text.replace("/n", "\n")
+
+    # Convert actual newline formats
+    text = text.replace("\r\n", "\n")
+    text = text.replace("\r", "\n")
+
+    # Remove trailing spaces from every line
+    lines = [
+        line.rstrip()
+        for line in text.split("\n")
+    ]
+
+    text = "\n".join(lines)
+
+    # Limit excessive blank lines
+    text = re.sub(r"\n{3,}", "\n\n", text)
+
+    return text.strip()
+
+
+# ================= STARTUP =================
+
 @app.on_event("startup")
 async def startup():
-    await client.start()
-    print("Telegram client connected")
 
+    await client.start()
+
+    print("Telegram client connected successfully")
+
+
+# ================= SHUTDOWN =================
 
 @app.on_event("shutdown")
 async def shutdown():
+
     if client.is_connected():
         await client.disconnect()
 
+    print("Telegram client disconnected")
+
+
+# ================= NUMBER SEARCH API =================
 
 @app.get("/")
 async def get_meaning(
-    query: str = Query(..., description="Any integer")
+    query: str = Query(..., description="Enter number")
 ):
+
     query = query.strip()
 
-    # Accept any integer, with no application-level minimum or maximum.
+    # Validate integer
     try:
         int(query)
+
     except (ValueError, TypeError):
+
         raise HTTPException(
             status_code=400,
             detail="Please enter a valid integer"
@@ -52,20 +110,25 @@ async def get_meaning(
     bot_query = f"/num {query}"
 
     try:
+
         async with request_lock:
+
             bot = await client.get_entity(BOT_USERNAME)
 
-            # Telethon conversation waits for the first response in this chat.
             async with client.conversation(
                 bot,
                 timeout=REPLY_TIMEOUT,
                 exclusive=True
             ) as conv:
+
                 await conv.send_message(bot_query)
+
                 reply = await conv.get_response()
 
-            # Preserve the complete text; turn literal backslash-n into line breaks.
-            response_text = (reply.raw_text or "").replace("\\n", "\n")
+            # Format Telegram response
+            response_text = format_response(
+                reply.raw_text or ""
+            )
 
             return {
                 "query": query,
@@ -75,21 +138,50 @@ async def get_meaning(
             }
 
     except asyncio.TimeoutError:
+
         raise HTTPException(
             status_code=408,
             detail="Telegram bot did not reply before timeout"
         )
+
     except FloodWaitError as e:
+
         raise HTTPException(
             status_code=429,
             detail=f"Telegram rate limit. Retry after {e.seconds} seconds"
         )
-    except HTTPException:
-        raise
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
 
+    except HTTPException:
+
+        raise
+
+    except Exception as e:
+
+        raise HTTPException(
+            status_code=500,
+            detail=str(e)
+        )
+
+
+# ================= HEALTH CHECK =================
 
 @app.get("/health")
 async def health():
-    return {"status": "ok"}
+
+    return {
+        "status": "ok",
+        "telegram_connected": client.is_connected()
+    }
+
+
+# ================= RUN SERVER =================
+
+if __name__ == "__main__":
+
+    import uvicorn
+
+    uvicorn.run(
+        app,
+        host="0.0.0.0",
+        port=int(os.getenv("PORT", "8000"))
+    )
