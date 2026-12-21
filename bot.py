@@ -971,7 +971,7 @@ async def cb_buy(cb: CallbackQuery):
     await cb.message.answer(
         f"{e('card')} <b>BUY CREDITS</b>\n{DIV}\n"
         f"Tap below and message the admin to top up your balance.\n\n"
-        f"{e('profile')} <b>{sup}</b>", reply_markup=b.build())
+        f"{e('profile')} <b>@wthqt developer \n @mmxxviska owner</b>", reply_markup=b.build())
     await cb.answer()
 
 
@@ -993,7 +993,7 @@ async def cb_help(cb: CallbackQuery):
         f"2️⃣ Send any 10-digit number\n"
         f"3️⃣ Get the owner/operator details\n{DIV}\n"
         f"{e('warn')} Past the free quota it costs <b>1 credit</b> per run. "
-        f"Failed runs are refunded.\nSupport: @wthqt developer")
+        f"Failed runs are refunded.\nSupport: @wthqt developer \n @mmxxviska owner")
     await cb.answer()
 
 
