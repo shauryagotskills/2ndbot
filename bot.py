@@ -993,7 +993,7 @@ async def cb_help(cb: CallbackQuery):
         f"2️⃣ Send any 10-digit number\n"
         f"3️⃣ Get the owner/operator details\n{DIV}\n"
         f"{e('warn')} Past the free quota it costs <b>1 credit</b> per run. "
-        f"Failed runs are refunded.\nSupport: {sup}")
+        f"Failed runs are refunded.\nSupport: @wthqt developer")
     await cb.answer()
 
 
