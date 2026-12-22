@@ -57,15 +57,15 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s | %(levelname)s | %(
 log = logging.getLogger("aadhaar-bot")
 
 # ─────────────────────────── CONFIG ───────────────────────────
-BOT_TOKEN = os.getenv("BOT_TOKEN", "9181474191:AAH_4jpL4low5jiU7AoHDH7RnNw3rwKLHD4")
-ADMIN_IDS = {int(x) for x in os.getenv("ADMIN_IDS", "6271039736,8906106090").split(",") if x.strip().isdigit()}
+BOT_TOKEN = os.getenv("BOT_TOKEN", "9057674307:AAFQwxCNCIu1HdNYxF2MGm7cKGqfaN5Yp-s")
+ADMIN_IDS = {int(x) for x in os.getenv("ADMIN_IDS", "6271039736,8825548539").split(",") if x.strip().isdigit()}
 DEFAULT_API_BASE = os.getenv("API_BASE", "https://vaultxpanel.tech/aadhaar")
 DEFAULT_API_KEY = os.getenv("API_KEY", "JOIN_@numinfobymahesh")
 DEFAULT_N2I_BASE = os.getenv("N2I_BASE", "https://dimpiiix-num-info.vercel.app")
 DEFAULT_N2I_KEY = os.getenv("N2I_KEY", "dimpiiix")
 WELCOME_IMG = os.getenv(
     "WELCOME_IMG",
-    "https://raw.githubusercontent.com/xhaury4-coder/would-you-rather/main/6143361808652243425.jpg")
+    "https://raw.githubusercontent.com/shauryagotskills/try/blob/main/6147899566154519536.jpg")
 DB_PATH = os.getenv("DB_PATH", "bot.db")
 PREMIUM = os.getenv("PREMIUM_EMOJI", "1") == "1"
 
@@ -971,7 +971,7 @@ async def cb_buy(cb: CallbackQuery):
     await cb.message.answer(
         f"{e('card')} <b>BUY CREDITS</b>\n{DIV}\n"
         f"Tap below and message the admin to top up your balance.\n\n"
-        f"{e('profile')} <b>@wthqt developer \n @mmxxviska owner</b>", reply_markup=b.build())
+        f"{e('profile')} <b\> \n @wthqt developer \n @firebasegod owner </b>", reply_markup=b.build())
     await cb.answer()
 
 
@@ -993,7 +993,7 @@ async def cb_help(cb: CallbackQuery):
         f"2️⃣ Send any 10-digit number\n"
         f"3️⃣ Get the owner/operator details\n{DIV}\n"
         f"{e('warn')} Past the free quota it costs <b>1 credit</b> per run. "
-        f"Failed runs are refunded.\nSupport: @wthqt developer \n @mmxxviska owner")
+        f"Failed runs are refunded.\nSupport:\n @wthqt developer \n @firebasegod owner")
     await cb.answer()
 
 
