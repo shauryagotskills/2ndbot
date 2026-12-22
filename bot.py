@@ -65,7 +65,7 @@ DEFAULT_N2I_BASE = os.getenv("N2I_BASE", "https://dimpiiix-num-info.vercel.app")
 DEFAULT_N2I_KEY = os.getenv("N2I_KEY", "dimpiiix")
 WELCOME_IMG = os.getenv(
     "WELCOME_IMG",
-    "https://raw.githubusercontent.com/shauryagotskills/try/blob/main/6147899566154519536.jpg")
+    "6147899566154519536.jpg")
 DB_PATH = os.getenv("DB_PATH", "bot.db")
 PREMIUM = os.getenv("PREMIUM_EMOJI", "1") == "1"
 
